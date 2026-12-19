@@ -13,8 +13,6 @@
 <img src="https://img.shields.io/badge/platforms-linux%20%7C%20windows%20%7C%20macos-blue" alt="Supported Platforms">
 <a href="https://github.com/muhammad-fiaz/num.zig/actions/workflows/github-code-scanning/codeql"><img src="https://github.com/muhammad-fiaz/num.zig/actions/workflows/github-code-scanning/codeql/badge.svg" alt="CodeQL"></a>
 <a href="https://github.com/muhammad-fiaz/num.zig/releases/latest"><img src="https://img.shields.io/github/v/release/muhammad-fiaz/num.zig?label=Latest%20Release&style=flat-square" alt="Latest Release"></a>
-<a href="https://pay.muhammadfiaz.com"><img src="https://img.shields.io/badge/Sponsor-pay.muhammadfiaz.com-ff69b4?style=flat&logo=heart" alt="Sponsor"></a>
-<a href="https://github.com/sponsors/muhammad-fiaz"><img src="https://img.shields.io/badge/Sponsor-GitHub-pink?style=social&logo=github" alt="GitHub Sponsors"></a>
 <a href="https://hits.sh/muhammad-fiaz/num.zig/"><img src="https://hits.sh/muhammad-fiaz/num.zig.svg?label=Visitors&extraCount=0&color=green" alt="Repo Visitors"></a>
 
 <p><em>A Fast, High-Performance Numerical Computing and N-Dimensional Array Library for Zig.</em></p>
@@ -23,6 +21,7 @@
 <a href="https://muhammad-fiaz.github.io/num.zig/api/">API Reference</a> |
 <a href="https://muhammad-fiaz.github.io/num.zig/guide/getting-started">Quick Start</a> |
 <a href="CONTRIBUTING.md">Contributing</a></b>
+<a href="https://github.com/sponsors/muhammad-fiaz"><img src="https://img.shields.io/badge/GitHub%20Sponsors-Sponsor-181717?logo=github" alt="GitHub Sponsors"></a>
 
 </div>
 
@@ -163,10 +162,10 @@ zig fetch --save git+https://github.com/muhammad-fiaz/num.zig.git
 
 ```zig
 .dependencies = .{
-    .num = .{
-        .url = "https://github.com/muhammad-fiaz/num.zig/archive/refs/tags/0.0.4.tar.gz",
-        .hash = "...", // Run `zig fetch --save <url>` to generate the hash automatically.
-    },
+ .num = .{
+ .url = "https://github.com/muhammad-fiaz/num.zig/archive/refs/tags/0.0.4.tar.gz",
+ .hash = "...", // Run `zig fetch --save <url>` to generate the hash automatically.
+ },
 },
 ```
 
@@ -182,9 +181,9 @@ To use a local checkout from another project:
 
 ```zig
 .dependencies = .{
-    .num = .{
-        .path = "../num.zig",
-    },
+ .num = .{
+ .path = "../num.zig",
+ },
 },
 ```
 
@@ -192,8 +191,8 @@ To use a local checkout from another project:
 
 ```zig
 const num_dep = b.dependency("num", .{
-    .target = target,
-    .optimize = optimize,
+ .target = target,
+ .optimize = optimize,
 });
 exe.root_module.addImport("num", num_dep.module("num"));
 ```
@@ -209,25 +208,25 @@ const std = @import("std");
 const num = @import("num");
 
 pub fn main() !void {
-    const allocator = std.heap.page_allocator;
+ const allocator = std.heap.page_allocator;
 
-    // 1. Create a 2x3 matrix
-    var a = try num.arange(allocator, .{ .start = 0, .stop = 6, .dtype = .f64 });
-    defer a.deinit();
-    var a_2x3 = try num.manip.reshape(a, .{ .shape = &.{ 2, 3 } });
-    defer a_2x3.deinit();
+ // 1. Create a 2x3 matrix
+ var a = try num.arange(allocator, .{ .start = 0, .stop = 6, .dtype = .f64 });
+ defer a.deinit();
+ var a_2x3 = try num.manip.reshape(a, .{ .shape = &.{ 2, 3 } });
+ defer a_2x3.deinit();
 
-    // 2. Create another 2x3 matrix of ones
-    var b = try num.ones(allocator, .{ .shape = &.{ 2, 3 }, .dtype = .f64 });
-    defer b.deinit();
+ // 2. Create another 2x3 matrix of ones
+ var b = try num.ones(allocator, .{ .shape = &.{ 2, 3 }, .dtype = .f64 });
+ defer b.deinit();
 
-    // 3. Add them together (vectorized elementwise add)
-    var c = try num.ops.add(a_2x3, b, .{});
-    defer c.deinit();
+ // 3. Add them together (vectorized elementwise add)
+ var c = try num.ops.add(a_2x3, b, .{});
+ defer c.deinit();
 
-    // 4. Access elements
-    const val = try c.get(f64, &.{ 0, 0 }); // 0.0 + 1.0 = 1.0
-    std.debug.print("Result at [0,0]: {d:.1}\n", .{val});
+ // 4. Access elements
+ const val = try c.get(f64, &.{ 0, 0 }); // 0.0 + 1.0 = 1.0
+ std.debug.print("Result at [0,0]: {d:.1}\n", .{val});
 }
 ```
 
@@ -238,34 +237,34 @@ const std = @import("std");
 const num = @import("num");
 
 pub fn main() !void {
-    const allocator = std.heap.page_allocator;
+ const allocator = std.heap.page_allocator;
 
-    // Construct matrix A: [[3.0, 1.0], [1.0, 2.0]]
-    const a_data = [_]f64{ 3.0, 1.0, 1.0, 2.0 };
-    var A = try num.fromSlice(allocator, f64, .{ .data = &a_data, .shape = &.{ 2, 2 } });
-    defer A.deinit();
+ // Construct matrix A: [[3.0, 1.0], [1.0, 2.0]]
+ const a_data = [_]f64{ 3.0, 1.0, 1.0, 2.0 };
+ var A = try num.fromSlice(allocator, f64, .{ .data = &a_data, .shape = &.{ 2, 2 } });
+ defer A.deinit();
 
-    // Construct vector b: [9.0, 8.0]
-    const b_data = [_]f64{ 9.0, 8.0 };
-    var b = try num.fromSlice(allocator, f64, .{ .data = &b_data, .shape = &.{2} });
-    defer b.deinit();
+ // Construct vector b: [9.0, 8.0]
+ const b_data = [_]f64{ 9.0, 8.0 };
+ var b = try num.fromSlice(allocator, f64, .{ .data = &b_data, .shape = &.{2} });
+ defer b.deinit();
 
-    // Solve Ax = b
-    var x = try num.linalg.solve(A, b);
-    defer x.deinit();
-    std.debug.print("Solved x: [{d:.2}, {d:.2}]\n", .{
-        try x.get(f64, &.{0}),
-        try x.get(f64, &.{1}),
-    });
+ // Solve Ax = b
+ var x = try num.linalg.solve(A, b);
+ defer x.deinit();
+ std.debug.print("Solved x: [{d:.2}, {d:.2}]\n", .{
+ try x.get(f64, &.{0}),
+ try x.get(f64, &.{1}),
+ });
 
-    // Compute determinant
-    var det_A = try num.linalg.det(A);
-    defer det_A.deinit();
-    std.debug.print("Determinant det(A): {d:.2}\n", .{try det_A.itemAsFloat()});
+ // Compute determinant
+ var det_A = try num.linalg.det(A);
+ defer det_A.deinit();
+ std.debug.print("Determinant det(A): {d:.2}\n", .{try det_A.itemAsFloat()});
 
-    // Compute inverse
-    var inv_A = try num.linalg.inv(A);
-    defer inv_A.deinit();
+ // Compute inverse
+ var inv_A = try num.linalg.inv(A);
+ defer inv_A.deinit();
 }
 ```
 
@@ -276,46 +275,46 @@ const std = @import("std");
 const num = @import("num");
 
 pub fn main() !void {
-    const allocator = std.heap.page_allocator;
+ const allocator = std.heap.page_allocator;
 
-    // Polynomial coefficients for p(x) = 2x^2 - 3x + 5
-    const coeffs = [_]f64{ 2.0, -3.0, 5.0 };
-    var p = try num.fromSlice(allocator, f64, .{ .data = &coeffs, .shape = &.{3} });
-    defer p.deinit();
+ // Polynomial coefficients for p(x) = 2x^2 - 3x + 5
+ const coeffs = [_]f64{ 2.0, -3.0, 5.0 };
+ var p = try num.fromSlice(allocator, f64, .{ .data = &coeffs, .shape = &.{3} });
+ defer p.deinit();
 
-    // Evaluate p(2.0) = 2*(4) - 3*(2) + 5 = 7.0
-    const xv = [_]f64{2.0};
-    var x = try num.fromSlice(allocator, f64, .{ .data = &xv, .shape = &.{} });
-    defer x.deinit();
-    var pv = try num.poly.val(p, x);
-    defer pv.deinit();
-    std.debug.print("p(2.0) = {d:.1}\n", .{try pv.get(f64, &.{})});
+ // Evaluate p(2.0) = 2*(4) - 3*(2) + 5 = 7.0
+ const xv = [_]f64{2.0};
+ var x = try num.fromSlice(allocator, f64, .{ .data = &xv, .shape = &.{} });
+ defer x.deinit();
+ var pv = try num.poly.val(p, x);
+ defer pv.deinit();
+ std.debug.print("p(2.0) = {d:.1}\n", .{try pv.get(f64, &.{})});
 
-    // Derivative: p'(x) = 4x - 3
-    var dp = try num.poly.der(p, 1);
-    defer dp.deinit();
+ // Derivative: p'(x) = 4x - 3
+ var dp = try num.poly.der(p, 1);
+ defer dp.deinit();
 
-    // Roots: x^2 - 5x + 6 = (x-2)(x-3)
-    const qd = [_]f64{ 1.0, -5.0, 6.0 };
-    var q = try num.fromSlice(allocator, f64, .{ .data = &qd, .shape = &.{3} });
-    defer q.deinit();
-    var rts = try num.poly.roots(q);
-    defer rts.deinit();
+ // Roots: x^2 - 5x + 6 = (x-2)(x-3)
+ const qd = [_]f64{ 1.0, -5.0, 6.0 };
+ var q = try num.fromSlice(allocator, f64, .{ .data = &qd, .shape = &.{3} });
+ defer q.deinit();
+ var rts = try num.poly.roots(q);
+ defer rts.deinit();
 
-    // Linear fit: y = 2x + 1
-    const x_vals = [_]f64{ 0.0, 1.0, 2.0, 3.0 };
-    const y_vals = [_]f64{ 1.0, 3.0, 5.0, 7.0 };
-    var x_arr = try num.fromSlice(allocator, f64, .{ .data = &x_vals, .shape = &.{4} });
-    defer x_arr.deinit();
-    var y_arr = try num.fromSlice(allocator, f64, .{ .data = &y_vals, .shape = &.{4} });
-    defer y_arr.deinit();
+ // Linear fit: y = 2x + 1
+ const x_vals = [_]f64{ 0.0, 1.0, 2.0, 3.0 };
+ const y_vals = [_]f64{ 1.0, 3.0, 5.0, 7.0 };
+ var x_arr = try num.fromSlice(allocator, f64, .{ .data = &x_vals, .shape = &.{4} });
+ defer x_arr.deinit();
+ var y_arr = try num.fromSlice(allocator, f64, .{ .data = &y_vals, .shape = &.{4} });
+ defer y_arr.deinit();
 
-    var line_fit = try num.poly.fit(x_arr, y_arr, 1);
-    defer line_fit.deinit();
-    std.debug.print("Fit: slope={d:.2}, intercept={d:.2}\n", .{
-        try line_fit.get(f64, &.{0}),
-        try line_fit.get(f64, &.{1}),
-    });
+ var line_fit = try num.poly.fit(x_arr, y_arr, 1);
+ defer line_fit.deinit();
+ std.debug.print("Fit: slope={d:.2}, intercept={d:.2}\n", .{
+ try line_fit.get(f64, &.{0}),
+ try line_fit.get(f64, &.{1}),
+ });
 }
 ```
 
@@ -326,22 +325,22 @@ const std = @import("std");
 const num = @import("num");
 
 pub fn main() !void {
-    const allocator = std.heap.page_allocator;
+ const allocator = std.heap.page_allocator;
 
-    var arr = try num.ones(allocator, .{ .shape = &.{ 4, 4 }, .dtype = .f64 });
-    defer arr.deinit();
+ var arr = try num.ones(allocator, .{ .shape = &.{ 4, 4 }, .dtype = .f64 });
+ defer arr.deinit();
 
-    // Save directly to binary NZIG format
-    try num.save(allocator, "weights.nzig", arr);
+ // Save directly to binary NZIG format
+ try num.save(allocator, "weights.nzig", arr);
 
-    // Load back with metadata intact
-    var loaded = try num.load(allocator, "weights.nzig");
-    defer loaded.deinit();
+ // Load back with metadata intact
+ var loaded = try num.load(allocator, "weights.nzig");
+ defer loaded.deinit();
 
-    std.debug.print("Loaded shape: {any}, dtype: {s}\n", .{
-        loaded.shapeSlice(),
-        @tagName(loaded.dtype),
-    });
+ std.debug.print("Loaded shape: {any}, dtype: {s}\n", .{
+ loaded.shapeSlice(),
+ @tagName(loaded.dtype),
+ });
 }
 ```
 
@@ -462,10 +461,10 @@ Contributions are welcome! Please:
 2. Create a feature branch
 3. Add tests for any new functionality
 4. Ensure all tests and examples pass:
-   ```bash
-   zig build test
-   zig build run-all-examples
-   ```
+ ```bash
+ zig build test
+ zig build run-all-examples
+ ```
 5. Submit a pull request
 
 ---
@@ -573,3 +572,7 @@ num.zig/
 ## License
 
 Released under the [MIT License](LICENSE). Copyright © 2026 Muhammad Fiaz.
+
+## Support
+
+If this project helps you, support its development through [GitHub Sponsors](https://github.com/sponsors/muhammad-fiaz).
